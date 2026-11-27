@@ -1,6 +1,7 @@
 use std::{
     collections::BTreeMap,
     ops::{Bound::*, IntoBounds as _, Range},
+    range::RangeIntersect as _,
 };
 
 use ranim_midi_visualizer_math::func::{LadderFn, SegmentedLinearFn};
@@ -152,7 +153,10 @@ pub trait NoteContainer {
             self.notes_overlaps(time_range.clone())
                 .map(|(_, range, _)| range.clone())
                 .map(|range| {
-                    let (start, end) = time_range.clone().intersect(range);
+                    let (start, end) = time_range
+                        .clone()
+                        .into_bounds()
+                        .intersect(range.into_bounds());
                     match (start, end) {
                         (Included(a) | Excluded(a), Included(b) | Excluded(b)) => b - a,
                         _ => unreachable!(),
